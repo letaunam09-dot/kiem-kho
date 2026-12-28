@@ -874,6 +874,7 @@
   let isQuaGroup = false;
   let activeZone = 'SHOP'; // SHOP | KHO (chỉ dùng cho nhóm quà)
   const ZONE_KEY = "KK_ZONE_" + String(MA_VIEC || 'DEFAULT');
+  const dirtyZoneRows = { SHOP: new Set(), KHO: new Set() };
 
   function laNhomQuaClient(tabStr) {
     const raw = boDau(String(tabStr || '')).replace(/^cheo::/, '');
@@ -918,8 +919,10 @@
       item.thucKiem = val;
       return;
     }
-    if (zone === 'KHO') item.khoQty = val;
+    const z = zone === 'KHO' ? 'KHO' : 'SHOP';
+    if (z === 'KHO') item.khoQty = val;
     else item.shopQty = val;
+    if (item && item.rowNumber !== undefined) dirtyZoneRows[z].add(Number(item.rowNumber));
     item.thucKiem = tinhTongShopKho(item);
   }
 
@@ -1485,58 +1488,106 @@
     btn.disabled = true;
     btn.textContent = '⏳ Đang lưu...';
 
-    const payload = allItems.map(x => ({
+    const buildZonePayload = (zone) => allItems.map(x => ({
       rowNumber: x.rowNumber,
-      zoneQty: isQuaGroup ? getZoneValue(x, activeZone) : x.thucKiem,
+      zoneQty: isQuaGroup ? getZoneValue(x, zone) : x.thucKiem,
       thucKiem: x.thucKiem,
       ghiChu: x.ghiChu
     }));
 
-    createGasRunner()
-      .withSuccessHandler(res => {
-        btn.disabled = false;
-        btn.textContent = '💾 Lưu tạm';
-        if (res && Array.isArray(res.items) && res.items.length > 0) {
-          const mapByRow = {};
-          res.items.forEach(it => { mapByRow[Number(it.rowNumber)] = it; });
-          allItems.forEach(x => {
-            const sv = mapByRow[Number(x.rowNumber)];
-            if (sv) {
-              const parsed = tachGhiChuShopKho(sv.ghiChu || '');
-              const svThuc = sv.thucKiem === null || sv.thucKiem === undefined ? '' : String(sv.thucKiem).trim();
-              if (isQuaGroup) {
-                let sVal = sv.shopQty !== undefined && sv.shopQty !== null ? String(sv.shopQty).trim() : parsed.shopQty;
-                const kVal = sv.khoQty !== undefined && sv.khoQty !== null ? String(sv.khoQty).trim() : parsed.khoQty;
-                if (!parsed.hasTag && sVal === '' && kVal === '' && svThuc !== '') {
-                  sVal = svThuc;
-                }
-                x.shopQty = sVal;
-                x.khoQty = kVal;
+    const buildFilteredZonePayload = (zone, rowSet) => allItems
+      .filter(x => rowSet.has(Number(x.rowNumber)) || String(x.ghiChu || '').trim() !== '')
+      .map(x => ({
+        rowNumber: x.rowNumber,
+        zoneQty: getZoneValue(x, zone),
+        thucKiem: x.thucKiem,
+        ghiChu: x.ghiChu
+      }));
+
+    const applyServerItems = (res) => {
+      if (res && Array.isArray(res.items) && res.items.length > 0) {
+        const mapByRow = {};
+        res.items.forEach(it => { mapByRow[Number(it.rowNumber)] = it; });
+        allItems.forEach(x => {
+          const sv = mapByRow[Number(x.rowNumber)];
+          if (sv) {
+            const parsed = tachGhiChuShopKho(sv.ghiChu || '');
+            const svThuc = sv.thucKiem === null || sv.thucKiem === undefined ? '' : String(sv.thucKiem).trim();
+            if (isQuaGroup) {
+              let sVal = sv.shopQty !== undefined && sv.shopQty !== null ? String(sv.shopQty).trim() : parsed.shopQty;
+              const kVal = sv.khoQty !== undefined && sv.khoQty !== null ? String(sv.khoQty).trim() : parsed.khoQty;
+              if (!parsed.hasTag && sVal === '' && kVal === '' && svThuc !== '') {
+                sVal = svThuc;
               }
-              x.thucKiem = svThuc;
-              x.ghiChu = parsed.note;
+              x.shopQty = sVal;
+              x.khoQty = kVal;
             }
-          });
-        }
-        clearLocalDraft();
-        const extraMerge = res.giuLaiTuNguoiKhac > 0
-          ? `<br>🤝 Đã tự giữ lại <b>${res.giuLaiTuNguoiKhac} mã</b> từ khu vực/bạn khác (không bị ghi đè).`
-          : '';
-        const zoneLabel = isQuaGroup ? (activeZone === 'KHO' ? ' · 📦 Trên kho' : ' · 🏪 Dưới shop') : '';
-        document.getElementById('draftHint').textContent = `Đã lưu & gộp lúc ${res.savedAt || nowTimeStr()}`;
-        hienThongBao(
-          'res-ok',
-          `💾 <b>Đã lưu & gộp ${res.daNhap}/${res.tongMa} mã</b>${zoneLabel} (lúc ${escapeHtml(res.savedAt || nowTimeStr())})!${extraMerge}<br>Tổng còn <b>${res.conLai} mã</b> chưa có số — bấm <b>⏳ Chưa nhập</b> để đếm tiếp.`
-        );
-        updateProgress();
-        renderItems();
-      })
-      .withFailureHandler(err => {
-        btn.disabled = false;
-        btn.textContent = '💾 Lưu tạm';
-        hienThongBao('res-err', '⚠️ Chưa lưu lên Sheet được (' + err.message + '). Dữ liệu vẫn đang an toàn trong bản nháp trên máy!');
-      })
-      .luuTamKiemKho(MA_VIEC, payload, isQuaGroup ? activeZone : '');
+            x.thucKiem = svThuc;
+            x.ghiChu = parsed.note;
+          }
+        });
+      }
+    };
+
+    const finishSaveOk = (res, savedZonesLabel) => {
+      btn.disabled = false;
+      btn.textContent = '💾 Lưu tạm';
+      applyServerItems(res);
+      dirtyZoneRows.SHOP.clear();
+      dirtyZoneRows.KHO.clear();
+      clearLocalDraft();
+      const extraMerge = res.giuLaiTuNguoiKhac > 0
+        ? `<br>🤝 Đã tự giữ lại <b>${res.giuLaiTuNguoiKhac} mã</b> từ khu vực/bạn khác (không bị ghi đè).`
+        : '';
+      document.getElementById('draftHint').textContent = `Đã lưu & gộp lúc ${res.savedAt || nowTimeStr()}`;
+      hienThongBao(
+        'res-ok',
+        `💾 <b>Đã lưu & gộp ${res.daNhap}/${res.tongMa} mã</b>${savedZonesLabel} (lúc ${escapeHtml(res.savedAt || nowTimeStr())})!${extraMerge}<br>Tổng còn <b>${res.conLai} mã</b> chưa có số — bấm <b>⏳ Chưa nhập</b> để đếm tiếp.`
+      );
+      updateProgress();
+      renderItems();
+    };
+
+    const finishSaveErr = (err) => {
+      btn.disabled = false;
+      btn.textContent = '💾 Lưu tạm';
+      hienThongBao('res-err', '⚠️ Chưa lưu lên Sheet được (' + err.message + '). Dữ liệu vẫn đang an toàn trong bản nháp trên máy!');
+    };
+
+    if (isQuaGroup) {
+      const hasShop = dirtyZoneRows.SHOP.size > 0;
+      const hasKho = dirtyZoneRows.KHO.size > 0;
+      if (hasShop && hasKho) {
+        // Sửa cả 2 khu vực trước khi bấm Lưu tạm -> lưu lần lượt SHOP rồi KHO để không mất số sửa ở khu vực kia!
+        createGasRunner()
+          .withSuccessHandler(() => {
+            createGasRunner()
+              .withSuccessHandler(res2 => finishSaveOk(res2, ' · 🏪 Shop & 📦 Kho'))
+              .withFailureHandler(finishSaveErr)
+              .luuTamKiemKho(MA_VIEC, buildFilteredZonePayload('KHO', dirtyZoneRows.KHO), 'KHO');
+          })
+          .withFailureHandler(finishSaveErr)
+          .luuTamKiemKho(MA_VIEC, buildFilteredZonePayload('SHOP', dirtyZoneRows.SHOP), 'SHOP');
+        return;
+      }
+      const saveZone = hasShop ? 'SHOP' : (hasKho ? 'KHO' : activeZone);
+      const saveLabel = saveZone === 'KHO' ? ' · 📦 Trên kho' : ' · 🏪 Dưới shop';
+      const savePayload = (saveZone === 'SHOP' && hasShop)
+        ? buildFilteredZonePayload('SHOP', dirtyZoneRows.SHOP)
+        : (saveZone === 'KHO' && hasKho)
+          ? buildFilteredZonePayload('KHO', dirtyZoneRows.KHO)
+          : buildZonePayload(saveZone);
+      createGasRunner()
+        .withSuccessHandler(res => finishSaveOk(res, saveLabel))
+        .withFailureHandler(finishSaveErr)
+        .luuTamKiemKho(MA_VIEC, savePayload, saveZone);
+      return;
+    }
+
+    createGasRunner()
+      .withSuccessHandler(res => finishSaveOk(res, ''))
+      .withFailureHandler(finishSaveErr)
+      .luuTamKiemKho(MA_VIEC, buildZonePayload(''), '');
   }
 
   function nopKiemKho() {
@@ -1610,6 +1661,8 @@
     btn.disabled = true;
     btn.textContent = '⏳ Đang lưu...';
 
+    const otherZone = activeZone === 'KHO' ? 'SHOP' : 'KHO';
+    const otherDirty = isQuaGroup && dirtyZoneRows[otherZone].size > 0;
     const payload = allItems.map(x => ({
       rowNumber: x.rowNumber,
       zoneQty: isQuaGroup ? getZoneValue(x, activeZone) : x.thucKiem,
@@ -1617,10 +1670,13 @@
       ghiChu: x.ghiChu
     }));
 
+    const runFinalSubmit = () => {
     createGasRunner()
       .withSuccessHandler(res => {
         btn.disabled = false;
         btn.textContent = '✅ Hoàn thành';
+        dirtyZoneRows.SHOP.clear();
+        dirtyZoneRows.KHO.clear();
         clearLocalDraft();
         document.getElementById('draftHint').textContent = 'Đã nộp hoàn tất lên Google Sheet';
         wrongRows = new Set((res.maSai || []).map(m => m.rowNumber));
@@ -1653,6 +1709,30 @@
         hienThongBao('res-err', '⚠️ ' + err.message);
       })
       .nopKetQuaKiemKho(MA_VIEC, payload, isQuaGroup ? activeZone : '');
+    };
+    if (otherDirty) {
+      const otherPayload = allItems
+        .filter(x => dirtyZoneRows[otherZone].has(Number(x.rowNumber)))
+        .map(x => ({
+          rowNumber: x.rowNumber,
+          zoneQty: getZoneValue(x, otherZone),
+          thucKiem: x.thucKiem,
+          ghiChu: x.ghiChu
+        }));
+      createGasRunner()
+        .withSuccessHandler(() => {
+          dirtyZoneRows[otherZone].clear();
+          runFinalSubmit();
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = '✅ Hoàn thành';
+          hienThongBao('res-err', '⚠️ Chưa lưu được khu vực kia (' + err.message + '). Vui lòng thử lại!');
+        })
+        .luuTamKiemKho(MA_VIEC, otherPayload, otherZone);
+    } else {
+      runFinalSubmit();
+    }
   }
 
   let liveScanner = null;
