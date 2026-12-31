@@ -2,32 +2,208 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kiểm kho TGS">
+  <meta name="theme-color" content="#eef2ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)">
   <title>Kiểm Kho Nhân Viên</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #141517;
-      color: #f1f5f9;
-      margin: 0;
-      padding: 12px 12px 104px;
+    :root {
+      color-scheme: light dark;
+      /* ===== iOS Liquid Glass — Light (mặc định) ===== */
+      --bg-base: #eef2ff;
+      --bg-mesh:
+        radial-gradient(at 10% 8%, rgba(56, 189, 248, 0.42) 0px, transparent 52%),
+        radial-gradient(at 88% 12%, rgba(167, 139, 250, 0.38) 0px, transparent 50%),
+        radial-gradient(at 52% 48%, rgba(196, 181, 253, 0.24) 0px, transparent 56%),
+        radial-gradient(at 15% 86%, rgba(110, 231, 183, 0.28) 0px, transparent 52%),
+        radial-gradient(at 88% 82%, rgba(96, 165, 250, 0.34) 0px, transparent 54%);
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+
+      --glass-bg: rgba(255, 255, 255, 0.56);
+      --glass-bg-strong: rgba(255, 255, 255, 0.72);
+      --glass-bg-soft: rgba(255, 255, 255, 0.38);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-ring: rgba(15, 23, 42, 0.06);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+      --glass-shadow: 0 10px 30px -12px rgba(30, 58, 138, 0.16), 0 2px 8px rgba(15, 23, 42, 0.04);
+
+      --input-bg: rgba(255, 255, 255, 0.68);
+      --input-border: rgba(15, 23, 42, 0.12);
+
+      --header-bg: linear-gradient(135deg, rgba(37, 99, 235, 0.78) 0%, rgba(99, 102, 241, 0.78) 55%, rgba(14, 165, 233, 0.76) 100%);
+      --header-border: rgba(255, 255, 255, 0.52);
+      --header-shadow: 0 14px 34px -12px rgba(37, 99, 235, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+
+      --dock-bg: rgba(255, 255, 255, 0.66);
+      --dock-border: rgba(255, 255, 255, 0.88);
+      --dock-shadow: 0 14px 38px -10px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+      --pill-bg: rgba(255, 255, 255, 0.58);
+      --pill-border: rgba(255, 255, 255, 0.82);
+      --pill-text: #1e293b;
+
+      --wrong-bg: rgba(254, 226, 226, 0.72);
+      --wrong-border: rgba(239, 68, 68, 0.65);
+      --missing-bg: rgba(254, 243, 199, 0.76);
+      --missing-border: rgba(245, 158, 11, 0.72);
+      --filled-border: rgba(16, 185, 129, 0.62);
+
+      --warn-bg: rgba(254, 243, 199, 0.78);
+      --warn-text: #92400e;
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --ok-bg: rgba(209, 250, 229, 0.78);
+      --ok-text: #065f46;
+      --ok-border: rgba(16, 185, 129, 0.45);
+      --err-bg: rgba(254, 226, 226, 0.82);
+      --err-text: #991b1b;
+      --err-border: rgba(239, 68, 68, 0.45);
+      --info-bg: rgba(219, 234, 254, 0.80);
+      --info-text: #1e40af;
+      --info-border: rgba(59, 130, 246, 0.42);
+
+      --split-bg: rgba(14, 165, 233, 0.14);
+      --split-border: rgba(14, 165, 233, 0.30);
+      --split-text: #0369a1;
+      --table-line: rgba(15, 23, 42, 0.10);
+      --clear-bg: rgba(15, 23, 42, 0.12);
+      --clear-text: #0f172a;
+      --draft-bg: rgba(59, 130, 246, 0.16);
+      --draft-border: rgba(59, 130, 246, 0.40);
+      --draft-text: #1d4ed8;
+      --submit-inc-bg: rgba(100, 116, 139, 0.24);
+      --submit-inc-text: #334155;
+      --progress-done: #047857;
+      --missing-tag: #b45309;
     }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        /* ===== iOS Liquid Glass — Dark (tự động đồng bộ theo máy) ===== */
+        --bg-base: #070b14;
+        --bg-mesh:
+          radial-gradient(at 10% 8%, rgba(14, 165, 233, 0.28) 0px, transparent 52%),
+          radial-gradient(at 90% 10%, rgba(139, 92, 246, 0.30) 0px, transparent 50%),
+          radial-gradient(at 50% 50%, rgba(56, 189, 248, 0.12) 0px, transparent 58%),
+          radial-gradient(at 16% 88%, rgba(16, 185, 129, 0.18) 0px, transparent 52%),
+          radial-gradient(at 86% 84%, rgba(59, 130, 246, 0.24) 0px, transparent 54%);
+        --text-main: #f1f5f9;
+        --text-sub: #cbd5e1;
+        --text-muted: #94a3b8;
+
+        --glass-bg: rgba(24, 32, 48, 0.56);
+        --glass-bg-strong: rgba(30, 41, 59, 0.72);
+        --glass-bg-soft: rgba(15, 23, 42, 0.44);
+        --glass-border: rgba(255, 255, 255, 0.16);
+        --glass-ring: rgba(255, 255, 255, 0.06);
+        --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+        --glass-shadow: 0 12px 34px -12px rgba(0, 0, 0, 0.58), 0 2px 8px rgba(0, 0, 0, 0.28);
+
+        --input-bg: rgba(15, 23, 42, 0.58);
+        --input-border: rgba(255, 255, 255, 0.16);
+
+        --header-bg: linear-gradient(135deg, rgba(37, 99, 235, 0.62) 0%, rgba(109, 40, 217, 0.58) 55%, rgba(14, 165, 233, 0.54) 100%);
+        --header-border: rgba(255, 255, 255, 0.26);
+        --header-shadow: 0 16px 38px -12px rgba(29, 78, 216, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+
+        --dock-bg: rgba(15, 23, 42, 0.66);
+        --dock-border: rgba(255, 255, 255, 0.20);
+        --dock-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+
+        --pill-bg: rgba(30, 41, 59, 0.52);
+        --pill-border: rgba(255, 255, 255, 0.16);
+        --pill-text: #e2e8f0;
+
+        --wrong-bg: rgba(127, 29, 29, 0.42);
+        --wrong-border: rgba(248, 113, 113, 0.65);
+        --missing-bg: rgba(120, 53, 15, 0.40);
+        --missing-border: rgba(251, 191, 36, 0.68);
+        --filled-border: rgba(52, 211, 153, 0.55);
+
+        --warn-bg: rgba(120, 53, 15, 0.46);
+        --warn-text: #fde68a;
+        --warn-border: rgba(251, 191, 36, 0.40);
+        --ok-bg: rgba(6, 78, 59, 0.48);
+        --ok-text: #bbf7d0;
+        --ok-border: rgba(52, 211, 153, 0.40);
+        --err-bg: rgba(127, 29, 29, 0.48);
+        --err-text: #fecaca;
+        --err-border: rgba(248, 113, 113, 0.42);
+        --info-bg: rgba(30, 58, 138, 0.46);
+        --info-text: #bfdbfe;
+        --info-border: rgba(96, 165, 250, 0.40);
+
+        --split-bg: rgba(14, 165, 233, 0.18);
+        --split-border: rgba(56, 189, 248, 0.34);
+        --split-text: #bae6fd;
+        --table-line: rgba(255, 255, 255, 0.12);
+        --clear-bg: rgba(255, 255, 255, 0.16);
+        --clear-text: #f8fafc;
+        --draft-bg: rgba(59, 130, 246, 0.24);
+        --draft-border: rgba(96, 165, 250, 0.48);
+        --draft-text: #bfdbfe;
+        --submit-inc-bg: rgba(100, 116, 139, 0.38);
+        --submit-inc-text: #e2e8f0;
+        --progress-done: #6ee7b7;
+        --missing-tag: #fbbf24;
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html {
+      min-height: 100%;
+      background-color: var(--bg-base);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-base);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      color: var(--text-main);
+      margin: 0;
+      padding: max(14px, env(safe-area-inset-top, 14px)) 12px calc(116px + env(safe-area-inset-bottom, 0px));
+      min-height: 100vh;
+      letter-spacing: -0.01em;
+    }
+
+    /* ===== Header Glass Card ===== */
     .header-card {
-      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-      border-radius: 16px;
-      padding: 14px 16px;
+      background: var(--header-bg);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid var(--header-border);
+      border-radius: 24px;
+      padding: 16px 18px;
       margin-bottom: 12px;
       color: #fff;
-      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.55);
+      box-shadow: var(--header-shadow);
     }
-    .header-card h1 { margin: 0 0 4px; font-size: 19px; }
-    .header-meta { font-size: 13px; opacity: 0.95; line-height: 1.4; }
+    .header-card h1 {
+      margin: 0 0 5px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .header-meta {
+      font-size: 13px;
+      opacity: 0.94;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    /* ===== Search Row & Liquid Glass Camera Button ===== */
     .search-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
       align-items: center;
     }
     .search-input-wrap {
@@ -38,26 +214,32 @@
     }
     #searchBox {
       width: 100%;
-      padding: 11px 38px 11px 12px;
-      border-radius: 12px;
-      border: 1px solid #3f3f46;
-      background: #222327;
-      color: #fff;
+      padding: 12px 40px 12px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      color: var(--text-main);
       font-size: 15px;
+      box-shadow: var(--glass-specular), 0 6px 18px -10px rgba(15, 23, 42, 0.2);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
+    #searchBox::placeholder { color: var(--text-muted); }
     #searchBox:focus {
       outline: none;
-      border-color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.72);
+      box-shadow: var(--glass-specular), 0 0 0 3px rgba(59, 130, 246, 0.22);
     }
     #btnClearSearch {
       position: absolute;
-      right: 8px;
+      right: 9px;
       width: 24px;
       height: 24px;
       border: none;
       border-radius: 50%;
-      background: #3f3f46;
-      color: #f1f5f9;
+      background: var(--clear-bg);
+      color: var(--clear-text);
       font-size: 16px;
       font-weight: 700;
       line-height: 1;
@@ -67,111 +249,141 @@
       cursor: pointer;
       padding: 0;
     }
-    #btnClearSearch:active {
-      background: #52525b;
-    }
+    #btnClearSearch:active { transform: scale(0.9); }
+
     #btnCam {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 14px;
-      background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 999px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.90) 0%, rgba(109, 40, 217, 0.90) 100%);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
       color: #fff;
       font-weight: 700;
       font-size: 14px;
       white-space: nowrap;
       cursor: pointer;
-      box-shadow: 0 4px 12px -4px rgba(124, 58, 237, 0.55);
+      box-shadow: 0 8px 20px -6px rgba(109, 40, 217, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
+    #btnCam:active { transform: scale(0.96); }
 
-    /* Quick filter pills */
+    /* ===== Filter Pills ===== */
     .filter-row {
       display: flex;
       gap: 7px;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
+      padding-bottom: 2px;
     }
     .filter-row::-webkit-scrollbar { display: none; }
     .filter-pill {
       flex: 0 0 auto;
-      border: 1px solid #32343a;
-      background: #1f2024;
-      color: #cbd5e1;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      color: var(--pill-text);
       border-radius: 999px;
-      padding: 7px 13px;
+      padding: 8px 14px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       font-family: inherit;
+      box-shadow: var(--glass-specular), 0 4px 12px -6px rgba(15, 23, 42, 0.15);
+      transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
     }
+    .filter-pill:active { transform: scale(0.95); }
     .filter-pill.active {
-      background: #2563eb;
-      border-color: #60a5fa;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.90), rgba(59, 130, 246, 0.88));
+      border-color: rgba(255, 255, 255, 0.52);
       color: #fff;
+      box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
     .filter-pill.fp-missing.active {
-      background: #d97706;
-      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(245, 158, 11, 0.90));
+      border-color: rgba(255, 255, 255, 0.48);
       color: #fff;
+      box-shadow: 0 8px 18px -6px rgba(217, 119, 6, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.42);
     }
     .filter-pill.fp-done.active {
-      background: #059669;
-      border-color: #34d399;
+      background: linear-gradient(135deg, rgba(5, 150, 105, 0.92), rgba(16, 185, 129, 0.88));
+      border-color: rgba(255, 255, 255, 0.48);
       color: #fff;
+      box-shadow: 0 8px 18px -6px rgba(5, 150, 105, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.42);
     }
 
+    /* ===== Status Banners ===== */
     .status-banner {
       display: none;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 12px 14px;
+      border-radius: 18px;
       font-size: 13px;
-      line-height: 1.45;
-      margin-bottom: 10px;
+      line-height: 1.48;
+      margin-bottom: 11px;
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: var(--glass-specular), 0 8px 20px -10px rgba(15, 23, 42, 0.18);
     }
-    .res-warn { background: #3f3214; color: #fde68a; border: 1px solid #854d0e; }
-    .res-ok { background: #123322; color: #bbf7d0; border: 1px solid #166534; }
-    .res-err { background: #3f1515; color: #fecaca; border: 1px solid #991b1b; }
-    .res-info { background: #172554; color: #bfdbfe; border: 1px solid #1d4ed8; }
+    .res-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .res-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .res-err { background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); }
+    .res-info { background: var(--info-bg); color: var(--info-text); border: 1px solid var(--info-border); }
 
-    .list { display: flex; flex-direction: column; gap: 10px; }
+    /* ===== Item Liquid Glass Cards ===== */
+    .list { display: flex; flex-direction: column; gap: 11px; }
     .item-card {
-      background: #1f2024;
-      border: 1px solid #32343a;
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      transition: border-color 0.15s, background 0.15s;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: var(--glass-specular), var(--glass-shadow);
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease;
     }
     .item-card.wrong {
-      border-color: #ef4444;
-      background: #2a1819;
+      border-color: var(--wrong-border);
+      background: var(--wrong-bg);
     }
     .item-card.missing {
-      border-color: #f59e0b;
-      background: #2a2414;
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25);
+      border-color: var(--missing-border);
+      background: var(--missing-bg);
+      box-shadow: var(--glass-specular), 0 0 0 1px rgba(245, 158, 11, 0.25), var(--glass-shadow);
     }
     .item-card.filled {
-      border-color: rgba(16, 185, 129, 0.42);
+      border-color: var(--filled-border);
     }
     .item-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
     }
     .item-info { flex: 1; min-width: 0; }
-    .item-name { font-size: 15px; font-weight: 700; color: #f8fafc; line-height: 1.3; }
-    .item-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; word-break: break-word; }
+    .item-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .item-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      word-break: break-word;
+    }
     .missing-tag {
       display: inline-block;
       margin-top: 5px;
       font-size: 11px;
       font-weight: 700;
-      color: #fbbf24;
+      color: var(--missing-tag);
     }
     .qty-wrap {
       width: 108px;
@@ -179,91 +391,126 @@
     }
     .qty-input {
       width: 100%;
-      padding: 9px 6px;
-      border-radius: 10px;
-      border: 1.5px solid #475569;
-      background: #141517;
-      color: #fff;
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
       text-align: center;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .item-card.missing .qty-input {
-      border-color: #f59e0b;
-    }
-    .item-card.filled .qty-input {
-      border-color: #10b981;
-    }
+    .qty-input::placeholder { color: var(--text-muted); font-weight: 600; }
+    .item-card.missing .qty-input { border-color: #f59e0b; }
+    .item-card.filled .qty-input { border-color: #10b981; }
     .qty-input:focus {
       outline: none;
-      border-color: #60a5fa;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
     }
     .qty-hint {
       font-size: 10px;
-      color: #94a3b8;
+      color: var(--text-muted);
       text-align: center;
-      margin-top: 3px;
+      margin-top: 4px;
     }
     .note-input {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid #32343a;
-      background: #18191d;
-      color: #e2e8f0;
+      padding: 10px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
       font-size: 14px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
+    .note-input::placeholder { color: var(--text-muted); }
+    .note-input:focus {
+      outline: none;
+      border-color: rgba(59, 130, 246, 0.65);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+
+    /* ===== Floating Bottom Glass Dock ===== */
     .bottom-bar {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(24, 25, 29, 0.96);
-      border-top: 1px solid #2e3036;
-      padding: 9px 12px 11px;
+      left: 10px;
+      right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      border-radius: 26px;
+      background: var(--dock-bg);
+      border: 1px solid var(--dock-border);
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(28px) saturate(195%);
+      -webkit-backdrop-filter: blur(28px) saturate(195%);
+      box-shadow: var(--dock-shadow);
+      z-index: 50;
     }
-    .progress-wrap { min-width: 0; flex: 1; }
-    .progress { font-size: 12.5px; color: #cbd5e1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .progress.done { color: #86efac; }
-    .draft-hint { font-size: 10.5px; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-wrap { min-width: 0; flex: 1; padding-left: 2px; }
+    .progress {
+      font-size: 12.5px;
+      color: var(--text-main);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .progress.done { color: var(--progress-done); }
+    .draft-hint {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .bottom-actions { display: flex; gap: 7px; flex-shrink: 0; }
     #btnSaveDraft {
-      border: 1px solid rgba(96, 165, 250, 0.5);
-      border-radius: 12px;
-      padding: 11px 12px;
-      background: rgba(37, 99, 235, 0.22);
-      color: #bfdbfe;
+      border: 1px solid var(--draft-border);
+      border-radius: 999px;
+      padding: 10px 13px;
+      background: var(--draft-bg);
+      color: var(--draft-text);
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       font-family: inherit;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.14s ease, opacity 0.15s ease;
     }
+    #btnSaveDraft:active { transform: scale(0.95); }
     #btnSaveDraft:disabled { opacity: 0.6; cursor: wait; }
+
     #btnSubmit {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 14px;
-      background: #60a5fa;
-      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 10px 15px;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: #fff;
       font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s, opacity 0.15s;
+      box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+      transition: transform 0.14s ease, background 0.15s ease, opacity 0.15s ease;
       font-family: inherit;
     }
+    #btnSubmit:active { transform: scale(0.95); }
     #btnSubmit.incomplete {
-      background: #475569;
-      color: #e2e8f0;
+      background: var(--submit-inc-bg);
+      color: var(--submit-inc-text);
+      border-color: var(--glass-border);
+      box-shadow: var(--glass-specular);
     }
     #btnSubmit:disabled { opacity: 0.6; cursor: wait; }
+
     .wrong-table {
       width: 100%;
       border-collapse: collapse;
@@ -271,87 +518,96 @@
       font-size: 12px;
     }
     .wrong-table th, .wrong-table td {
-      border-bottom: 1px solid rgba(255,255,255,0.12);
+      border-bottom: 1px solid var(--table-line);
       padding: 6px 4px;
       text-align: left;
     }
 
+    /* ===== Zone Bar (Nhóm quà Dưới shop / Trên kho) ===== */
     .zone-bar {
       display: none;
       gap: 8px;
-      margin: 0 0 10px;
-      padding: 6px;
-      border-radius: 14px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      margin: 0 0 11px;
+      padding: 8px;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-specular), var(--glass-shadow);
       align-items: center;
       flex-wrap: wrap;
     }
     .zone-bar.show { display: flex; }
     .zone-btn {
       flex: 1 1 120px;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      background: rgba(30, 41, 59, 0.85);
-      color: #cbd5e1;
-      border-radius: 10px;
-      padding: 9px 10px;
+      border: 1px solid var(--pill-border);
+      background: var(--glass-bg-soft);
+      color: var(--pill-text);
+      border-radius: 999px;
+      padding: 10px 12px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
+      box-shadow: var(--glass-specular);
     }
+    .zone-btn:active { transform: scale(0.96); }
     .zone-btn.active.zone-shop {
-      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.92), rgba(14, 165, 233, 0.90));
       color: #fff;
-      border-color: #38bdf8;
-      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+      border-color: rgba(255, 255, 255, 0.52);
+      box-shadow: 0 8px 18px -6px rgba(14, 165, 233, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
     .zone-btn.active.zone-kho {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(245, 158, 11, 0.90));
       color: #fff;
-      border-color: #fbbf24;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      border-color: rgba(255, 255, 255, 0.50);
+      box-shadow: 0 8px 18px -6px rgba(245, 158, 11, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
     .zone-sync-btn {
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(14, 165, 233, 0.15);
-      color: #7dd3fc;
-      border-radius: 10px;
-      padding: 9px 12px;
+      border: 1px solid var(--split-border);
+      background: var(--split-bg);
+      color: var(--split-text);
+      border-radius: 999px;
+      padding: 10px 14px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.14s ease;
     }
+    .zone-sync-btn:active { transform: scale(0.95); }
     .zone-sync-btn:disabled { opacity: 0.6; cursor: wait; }
     .zone-meta {
       width: 100%;
       font-size: 11.5px;
-      color: #94a3b8;
-      padding: 0 4px 2px;
+      color: var(--text-sub);
+      padding: 0 6px 2px;
     }
     .zone-split-badge {
       display: inline-flex;
       gap: 6px;
       align-items: center;
-      margin-top: 5px;
-      padding: 2px 8px;
+      margin-top: 6px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
-      background: rgba(14, 165, 233, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      color: #bae6fd;
+      font-weight: 700;
+      background: var(--split-bg);
+      border: 1px solid var(--split-border);
+      color: var(--split-text);
     }
     .wrong-split {
       display: block;
       font-size: 10.5px;
       font-weight: 500;
-      color: #cbd5e1;
-      opacity: 0.85;
+      color: var(--text-sub);
+      opacity: 0.9;
     }
 
-    /* ===== LIVE BARCODE SCANNER MODAL ===== */
+    /* ===== LIVE BARCODE SCANNER MODAL (Glass Overlay) ===== */
     .scan-modal {
       position: fixed;
       inset: 0;
@@ -366,15 +622,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px;
-      background: rgba(15, 23, 42, 0.92);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      padding: max(14px, env(safe-area-inset-top, 14px)) 16px 14px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
       gap: 10px;
     }
     .scan-title {
       font-size: 16px;
       font-weight: 800;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
     .scan-top-actions {
       display: flex;
@@ -382,23 +640,25 @@
       align-items: center;
     }
     .scan-btn {
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(30, 41, 59, 0.9);
-      color: #f1f5f9;
-      border-radius: 10px;
-      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 8px 14px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
     .scan-btn.active {
-      background: #f59e0b;
-      color: #0f172a;
-      border-color: #fbbf24;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.5);
     }
     .scan-btn-close {
-      background: rgba(239, 68, 68, 0.22);
-      border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(248, 113, 113, 0.52);
       color: #fecaca;
     }
     .scan-viewport {
@@ -431,9 +691,10 @@
     }
     .scan-laser-line {
       width: min(86vw, 310px);
-      height: 2px;
-      background: #ef4444;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.95);
+      height: 2.5px;
+      border-radius: 999px;
+      background: #fb7185;
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.95);
       animation: scanLaser 1.6s ease-in-out infinite;
     }
     @keyframes scanLaser {
@@ -442,45 +703,51 @@
     }
     .scan-bottom {
       padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
-      background: rgba(15, 23, 42, 0.94);
-      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
       text-align: center;
     }
     .scan-hint {
       font-size: 13px;
-      color: #cbd5e1;
+      color: #e2e8f0;
       margin-bottom: 10px;
       line-height: 1.45;
     }
     .scan-fallback-btn {
-      border: 1px solid rgba(139, 92, 246, 0.55);
-      background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.92) 0%, rgba(109, 40, 217, 0.92) 100%);
       color: #fff;
-      border-radius: 12px;
-      padding: 10px 16px;
+      border-radius: 999px;
+      padding: 11px 18px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 8px 20px -6px rgba(109, 40, 217, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.42);
     }
     .scan-error-box {
       display: none;
       width: min(92vw, 380px);
       margin: 0 auto;
-      padding: 20px 18px;
-      border-radius: 20px;
-      background: rgba(30, 41, 59, 0.95);
-      border: 1px solid rgba(148, 163, 184, 0.30);
-      color: #f1f5f9;
+      padding: 22px 20px;
+      border-radius: 24px;
+      background: rgba(30, 41, 59, 0.78);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
       font-size: 13.5px;
       line-height: 1.55;
       text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
     .scan-error-box.show { display: block; }
     .scan-error-bigbtn {
       margin-top: 14px;
       width: 100%;
-      border: none;
-      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      border-radius: 999px;
       padding: 13px 16px;
       background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
       color: #fff;
@@ -553,7 +820,51 @@
   </div>
 
 <script>
-  const MA_VIEC = "<?= maViec ?>";
+  const API_URL = "https://script.google.com/macros/s/AKfycbw9-lHhg2pNl_CoFbSgqnvOQu6A7Ce7kvBaAjgZuNoivHshrGIjjBkzrUwvMGTWcxwS/exec";
+  const URL_PARAMS = new URLSearchParams(window.location.search);
+  const MA_VIEC = String(URL_PARAMS.get('maViec') || URL_PARAMS.get('mv') || '').trim();
+
+  async function gasCall(action, payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ api: action }, payload || {}))
+    });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) {}
+    if (!res.ok || !json) {
+      throw new Error('Không kết nối được máy chủ Google Sheets. Vui lòng kiểm tra lại kết nối mạng hoặc phiên bản Mã.gs.');
+    }
+    if (!json.ok) {
+      throw new Error(json.error || 'Lỗi xử lý dữ liệu từ máy chủ.');
+    }
+    return json.data;
+  }
+
+  function createGasRunner() {
+    let okFn = null, errFn = null;
+    const runner = {
+      withSuccessHandler(fn) { okFn = fn; return runner; },
+      withFailureHandler(fn) { errFn = fn; return runner; },
+      layDuLieuKiemKho(maViec) {
+        gasCall('layDuLieuKiemKho', { maViec })
+          .then(d => { if (okFn) okFn(d); })
+          .catch(e => { if (errFn) errFn(e); });
+      },
+      luuTamKiemKho(maViec, updates, zone) {
+        gasCall('luuTamKiemKho', { maViec, updates, zone })
+          .then(d => { if (okFn) okFn(d); })
+          .catch(e => { if (errFn) errFn(e); });
+      },
+      nopKetQuaKiemKho(maViec, updates, zone) {
+        gasCall('nopKetQuaKiemKho', { maViec, updates, zone })
+          .then(d => { if (okFn) okFn(d); })
+          .catch(e => { if (errFn) errFn(e); });
+      }
+    };
+    return runner;
+  }
   const DRAFT_KEY = "KK_DRAFT_" + String(MA_VIEC || 'DEFAULT');
   let allItems = [];
   let wrongRows = new Set();
@@ -563,6 +874,7 @@
   let isQuaGroup = false;
   let activeZone = 'SHOP'; // SHOP | KHO (chỉ dùng cho nhóm quà)
   const ZONE_KEY = "KK_ZONE_" + String(MA_VIEC || 'DEFAULT');
+  const dirtyZoneRows = { SHOP: new Set(), KHO: new Set() };
 
   function laNhomQuaClient(tabStr) {
     const raw = boDau(String(tabStr || '')).replace(/^cheo::/, '');
@@ -607,8 +919,10 @@
       item.thucKiem = val;
       return;
     }
-    if (zone === 'KHO') item.khoQty = val;
+    const z = zone === 'KHO' ? 'KHO' : 'SHOP';
+    if (z === 'KHO') item.khoQty = val;
     else item.shopQty = val;
+    if (item && item.rowNumber !== undefined) dirtyZoneRows[z].add(Number(item.rowNumber));
     item.thucKiem = tinhTongShopKho(item);
   }
 
@@ -999,7 +1313,7 @@
       document.getElementById('headerMeta').textContent = 'Thiếu mã công việc (maViec).';
       return;
     }
-    google.script.run
+    createGasRunner()
       .withSuccessHandler(res => {
         document.getElementById('headerMeta').textContent =
           `${res.maViec} · ${res.nhanVien} · ${res.tabKKLabel || res.tabKK}${res.deadline ? ' · Hạn: ' + res.deadline : ''}`;
@@ -1095,24 +1409,17 @@
       btn.disabled = true;
       btn.textContent = '⏳ Đang đồng bộ...';
     }
-    google.script.run
+    createGasRunner()
       .withSuccessHandler(res => {
         if (btn) {
           btn.disabled = false;
           btn.textContent = '🔄 Đồng bộ';
         }
-        const mapByMa = {};
-        const existMaSet = new Set();
-        (res.items || []).forEach(it => {
-          const k = String(it.maHang || '').trim().toLowerCase();
-          if (k) mapByMa[k] = it;
-        });
+        const mapByRow = {};
+        (res.items || []).forEach(it => { mapByRow[Number(it.rowNumber)] = it; });
         allItems.forEach(x => {
-          const k = String(x.maHang || '').trim().toLowerCase();
-          if (k) existMaSet.add(k);
-          const sv = k ? mapByMa[k] : null;
+          const sv = mapByRow[Number(x.rowNumber)];
           if (!sv) return;
-          x.rowNumber = sv.rowNumber;
           const parsed = tachGhiChuShopKho(sv.ghiChu || '');
           let svShop = sv.shopQty !== undefined && sv.shopQty !== null ? String(sv.shopQty).trim() : parsed.shopQty;
           const svKho = sv.khoQty !== undefined && sv.khoQty !== null ? String(sv.khoQty).trim() : parsed.khoQty;
@@ -1134,29 +1441,9 @@
           }
           if (String(x.ghiChu || '').trim() === '' && parsed.note) x.ghiChu = parsed.note;
         });
-        let addedNew = 0;
-        (res.items || []).forEach(sv => {
-          const k = String(sv.maHang || '').trim().toLowerCase();
-          if (!k || existMaSet.has(k)) return;
-          const parsed = tachGhiChuShopKho(sv.ghiChu || '');
-          const svThuc = sv.thucKiem === null || sv.thucKiem === undefined ? '' : String(sv.thucKiem).trim();
-          allItems.push({
-            rowNumber: sv.rowNumber,
-            nhomHang: sv.nhomHang || '',
-            maHang: sv.maHang || '',
-            tenHang: sv.tenHang || '',
-            dvt: sv.dvt || '',
-            shopQty: isQuaGroup ? (sv.shopQty !== undefined && sv.shopQty !== null ? String(sv.shopQty).trim() : parsed.shopQty) : '',
-            khoQty: isQuaGroup ? parsed.khoQty : '',
-            thucKiem: svThuc,
-            ghiChu: parsed.note
-          });
-          addedNew++;
-        });
         updateProgress();
         renderItems();
-        const extraNew = addedNew > 0 ? ` (thêm <b>${addedNew} mã mới</b> từ DO TON)` : '';
-        hienThongBao('res-info', `🔄 Đã đồng bộ số liệu mới nhất từ Google Sheet (lúc ${escapeHtml(nowTimeStr())})${extraNew}.`);
+        hienThongBao('res-info', `🔄 Đã đồng bộ số liệu mới nhất từ Google Sheet (lúc ${escapeHtml(nowTimeStr())}).`);
       })
       .withFailureHandler(err => {
         if (btn) {
@@ -1201,64 +1488,106 @@
     btn.disabled = true;
     btn.textContent = '⏳ Đang lưu...';
 
-    const payload = allItems.map(x => ({
+    const buildZonePayload = (zone) => allItems.map(x => ({
       rowNumber: x.rowNumber,
-      maHang: x.maHang,
-      zoneQty: isQuaGroup ? getZoneValue(x, activeZone) : x.thucKiem,
+      zoneQty: isQuaGroup ? getZoneValue(x, zone) : x.thucKiem,
       thucKiem: x.thucKiem,
       ghiChu: x.ghiChu
     }));
 
-    google.script.run
-      .withSuccessHandler(res => {
-        btn.disabled = false;
-        btn.textContent = '💾 Lưu tạm';
-        if (res && Array.isArray(res.items) && res.items.length > 0) {
-          const mapByMa = {};
-          res.items.forEach(it => {
-            const k = String(it.maHang || '').trim().toLowerCase();
-            if (k) mapByMa[k] = it;
-          });
-          allItems.forEach(x => {
-            const k = String(x.maHang || '').trim().toLowerCase();
-            const sv = k ? mapByMa[k] : null;
-            if (sv) {
-              x.rowNumber = sv.rowNumber;
-              const parsed = tachGhiChuShopKho(sv.ghiChu || '');
-              const svThuc = sv.thucKiem === null || sv.thucKiem === undefined ? '' : String(sv.thucKiem).trim();
-              if (isQuaGroup) {
-                let sVal = sv.shopQty !== undefined && sv.shopQty !== null ? String(sv.shopQty).trim() : parsed.shopQty;
-                const kVal = sv.khoQty !== undefined && sv.khoQty !== null ? String(sv.khoQty).trim() : parsed.khoQty;
-                if (!parsed.hasTag && sVal === '' && kVal === '' && svThuc !== '') {
-                  sVal = svThuc;
-                }
-                x.shopQty = sVal;
-                x.khoQty = kVal;
+    const buildFilteredZonePayload = (zone, rowSet) => allItems
+      .filter(x => rowSet.has(Number(x.rowNumber)) || String(x.ghiChu || '').trim() !== '')
+      .map(x => ({
+        rowNumber: x.rowNumber,
+        zoneQty: getZoneValue(x, zone),
+        thucKiem: x.thucKiem,
+        ghiChu: x.ghiChu
+      }));
+
+    const applyServerItems = (res) => {
+      if (res && Array.isArray(res.items) && res.items.length > 0) {
+        const mapByRow = {};
+        res.items.forEach(it => { mapByRow[Number(it.rowNumber)] = it; });
+        allItems.forEach(x => {
+          const sv = mapByRow[Number(x.rowNumber)];
+          if (sv) {
+            const parsed = tachGhiChuShopKho(sv.ghiChu || '');
+            const svThuc = sv.thucKiem === null || sv.thucKiem === undefined ? '' : String(sv.thucKiem).trim();
+            if (isQuaGroup) {
+              let sVal = sv.shopQty !== undefined && sv.shopQty !== null ? String(sv.shopQty).trim() : parsed.shopQty;
+              const kVal = sv.khoQty !== undefined && sv.khoQty !== null ? String(sv.khoQty).trim() : parsed.khoQty;
+              if (!parsed.hasTag && sVal === '' && kVal === '' && svThuc !== '') {
+                sVal = svThuc;
               }
-              x.thucKiem = svThuc;
-              x.ghiChu = parsed.note;
+              x.shopQty = sVal;
+              x.khoQty = kVal;
             }
-          });
-        }
-        clearLocalDraft();
-        const extraMerge = res.giuLaiTuNguoiKhac > 0
-          ? `<br>🤝 Đã tự giữ lại <b>${res.giuLaiTuNguoiKhac} mã</b> từ khu vực/bạn khác (không bị ghi đè).`
-          : '';
-        const zoneLabel = isQuaGroup ? (activeZone === 'KHO' ? ' · 📦 Trên kho' : ' · 🏪 Dưới shop') : '';
-        document.getElementById('draftHint').textContent = `Đã lưu & gộp lúc ${res.savedAt || nowTimeStr()}`;
-        hienThongBao(
-          'res-ok',
-          `💾 <b>Đã lưu & gộp ${res.daNhap}/${res.tongMa} mã</b>${zoneLabel} (lúc ${escapeHtml(res.savedAt || nowTimeStr())})!${extraMerge}<br>Tổng còn <b>${res.conLai} mã</b> chưa có số — bấm <b>⏳ Chưa nhập</b> để đếm tiếp.`
-        );
-        updateProgress();
-        renderItems();
-      })
-      .withFailureHandler(err => {
-        btn.disabled = false;
-        btn.textContent = '💾 Lưu tạm';
-        hienThongBao('res-err', '⚠️ Chưa lưu lên Sheet được (' + err.message + '). Dữ liệu vẫn đang an toàn trong bản nháp trên máy!');
-      })
-      .luuTamKiemKho(MA_VIEC, payload, isQuaGroup ? activeZone : '');
+            x.thucKiem = svThuc;
+            x.ghiChu = parsed.note;
+          }
+        });
+      }
+    };
+
+    const finishSaveOk = (res, savedZonesLabel) => {
+      btn.disabled = false;
+      btn.textContent = '💾 Lưu tạm';
+      applyServerItems(res);
+      dirtyZoneRows.SHOP.clear();
+      dirtyZoneRows.KHO.clear();
+      clearLocalDraft();
+      const extraMerge = res.giuLaiTuNguoiKhac > 0
+        ? `<br>🤝 Đã tự giữ lại <b>${res.giuLaiTuNguoiKhac} mã</b> từ khu vực/bạn khác (không bị ghi đè).`
+        : '';
+      document.getElementById('draftHint').textContent = `Đã lưu & gộp lúc ${res.savedAt || nowTimeStr()}`;
+      hienThongBao(
+        'res-ok',
+        `💾 <b>Đã lưu & gộp ${res.daNhap}/${res.tongMa} mã</b>${savedZonesLabel} (lúc ${escapeHtml(res.savedAt || nowTimeStr())})!${extraMerge}<br>Tổng còn <b>${res.conLai} mã</b> chưa có số — bấm <b>⏳ Chưa nhập</b> để đếm tiếp.`
+      );
+      updateProgress();
+      renderItems();
+    };
+
+    const finishSaveErr = (err) => {
+      btn.disabled = false;
+      btn.textContent = '💾 Lưu tạm';
+      hienThongBao('res-err', '⚠️ Chưa lưu lên Sheet được (' + err.message + '). Dữ liệu vẫn đang an toàn trong bản nháp trên máy!');
+    };
+
+    if (isQuaGroup) {
+      const hasShop = dirtyZoneRows.SHOP.size > 0;
+      const hasKho = dirtyZoneRows.KHO.size > 0;
+      if (hasShop && hasKho) {
+        // Sửa cả 2 khu vực trước khi bấm Lưu tạm -> lưu lần lượt SHOP rồi KHO để không mất số sửa ở khu vực kia!
+        createGasRunner()
+          .withSuccessHandler(() => {
+            createGasRunner()
+              .withSuccessHandler(res2 => finishSaveOk(res2, ' · 🏪 Shop & 📦 Kho'))
+              .withFailureHandler(finishSaveErr)
+              .luuTamKiemKho(MA_VIEC, buildFilteredZonePayload('KHO', dirtyZoneRows.KHO), 'KHO');
+          })
+          .withFailureHandler(finishSaveErr)
+          .luuTamKiemKho(MA_VIEC, buildFilteredZonePayload('SHOP', dirtyZoneRows.SHOP), 'SHOP');
+        return;
+      }
+      const saveZone = hasShop ? 'SHOP' : (hasKho ? 'KHO' : activeZone);
+      const saveLabel = saveZone === 'KHO' ? ' · 📦 Trên kho' : ' · 🏪 Dưới shop';
+      const savePayload = (saveZone === 'SHOP' && hasShop)
+        ? buildFilteredZonePayload('SHOP', dirtyZoneRows.SHOP)
+        : (saveZone === 'KHO' && hasKho)
+          ? buildFilteredZonePayload('KHO', dirtyZoneRows.KHO)
+          : buildZonePayload(saveZone);
+      createGasRunner()
+        .withSuccessHandler(res => finishSaveOk(res, saveLabel))
+        .withFailureHandler(finishSaveErr)
+        .luuTamKiemKho(MA_VIEC, savePayload, saveZone);
+      return;
+    }
+
+    createGasRunner()
+      .withSuccessHandler(res => finishSaveOk(res, ''))
+      .withFailureHandler(finishSaveErr)
+      .luuTamKiemKho(MA_VIEC, buildZonePayload(''), '');
   }
 
   function nopKiemKho() {
@@ -1332,28 +1661,25 @@
     btn.disabled = true;
     btn.textContent = '⏳ Đang lưu...';
 
+    const otherZone = activeZone === 'KHO' ? 'SHOP' : 'KHO';
+    const otherDirty = isQuaGroup && dirtyZoneRows[otherZone].size > 0;
     const payload = allItems.map(x => ({
       rowNumber: x.rowNumber,
-      maHang: x.maHang,
       zoneQty: isQuaGroup ? getZoneValue(x, activeZone) : x.thucKiem,
       thucKiem: x.thucKiem,
       ghiChu: x.ghiChu
     }));
 
-    google.script.run
+    const runFinalSubmit = () => {
+    createGasRunner()
       .withSuccessHandler(res => {
         btn.disabled = false;
         btn.textContent = '✅ Hoàn thành';
+        dirtyZoneRows.SHOP.clear();
+        dirtyZoneRows.KHO.clear();
         clearLocalDraft();
         document.getElementById('draftHint').textContent = 'Đã nộp hoàn tất lên Google Sheet';
-        const wrongMaSet = new Set(
-          (res.maSai || []).map(m => String(m.maHang || '').trim().toLowerCase()).filter(Boolean)
-        );
-        wrongRows = new Set(
-          allItems
-            .filter(x => wrongMaSet.has(String(x.maHang || '').trim().toLowerCase()))
-            .map(x => x.rowNumber)
-        );
+        wrongRows = new Set((res.maSai || []).map(m => m.rowNumber));
         renderItems();
 
         if (res.khongLech) {
@@ -1383,6 +1709,30 @@
         hienThongBao('res-err', '⚠️ ' + err.message);
       })
       .nopKetQuaKiemKho(MA_VIEC, payload, isQuaGroup ? activeZone : '');
+    };
+    if (otherDirty) {
+      const otherPayload = allItems
+        .filter(x => dirtyZoneRows[otherZone].has(Number(x.rowNumber)))
+        .map(x => ({
+          rowNumber: x.rowNumber,
+          zoneQty: getZoneValue(x, otherZone),
+          thucKiem: x.thucKiem,
+          ghiChu: x.ghiChu
+        }));
+      createGasRunner()
+        .withSuccessHandler(() => {
+          dirtyZoneRows[otherZone].clear();
+          runFinalSubmit();
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = '✅ Hoàn thành';
+          hienThongBao('res-err', '⚠️ Chưa lưu được khu vực kia (' + err.message + '). Vui lòng thử lại!');
+        })
+        .luuTamKiemKho(MA_VIEC, otherPayload, otherZone);
+    } else {
+      runFinalSubmit();
+    }
   }
 
   let liveScanner = null;
@@ -1427,13 +1777,8 @@
   }
 
   async function openBarcodeScanner() {
-    // Nếu iPhone/Safari trên script.google.com đã chặn camera live trong iframe -> mở thẳng Camera chụp nét cao (nhanh hơn nhiều!)
-    try {
-      if (localStorage.getItem('KK_CAM_MODE') === 'PHOTO') {
-        document.getElementById('fileCam').click();
-        return;
-      }
-    } catch (e) {}
+    // Trang độc lập trên GitHub Pages (không bị nhốt iframe) -> luôn mở Camera trực tiếp!
+    try { localStorage.removeItem('KK_CAM_MODE'); } catch (e) {}
 
     const modal = document.getElementById('scanModal');
     const readerEl = document.getElementById('liveBarcodeReader');
@@ -1521,15 +1866,12 @@
       readerEl.style.display = 'none';
       laser.style.display = 'none';
       const msg = String((e && e.message) || e || '');
-      const isBlocked = /NotAllowedError|Permission|not allowed|platform/i.test(msg);
-      if (isBlocked) {
-        try { localStorage.setItem('KK_CAM_MODE', 'PHOTO'); } catch (err) {}
-      }
       errBox.innerHTML =
-        '<b>📷 Camera trực tiếp bị chặn bởi trình duyệt</b><br><br>' +
-        'Do <b>script.google.com</b> chạy trong khung bảo mật iframe nên Safari trên iPhone chặn quay video trực tiếp.<br>' +
-        'Từ lần sau bấm <b>📷 Quét mã</b>, máy sẽ mở thẳng <b>Camera iPhone nét cao</b> + bộ đọc <b>Quagga2</b> chuyên dụng cho mã vạch sản phẩm!' +
-        '<button type="button" class="scan-error-bigbtn" onclick="fallbackPhotoScan()">📸 Mở Camera quét ngay</button>';
+        '<b>⚠️ Chưa mở được camera trực tiếp</b><br><br>' +
+        '• Nếu bạn đang mở link trong <b>Zalo</b>, hãy bấm <b>⋯ → Mở bằng Safari / Chrome</b>.<br>' +
+        '• Nếu Safari hỏi quyền camera, hãy bấm <b>Cho phép (Allow)</b>.<br>' +
+        '<span style="opacity:.7;font-size:12px">(' + escapeHtml(msg) + ')</span>' +
+        '<button type="button" class="scan-error-bigbtn" onclick="fallbackPhotoScan()">📸 Chụp ảnh mã vạch (dự phòng)</button>';
       errBox.classList.add('show');
     }
   }
