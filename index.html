@@ -1101,18 +1101,11 @@
           btn.disabled = false;
           btn.textContent = '🔄 Đồng bộ';
         }
-        const mapByMa = {};
-        const existMaSet = new Set();
-        (res.items || []).forEach(it => {
-          const k = String(it.maHang || '').trim().toLowerCase();
-          if (k) mapByMa[k] = it;
-        });
+        const mapByRow = {};
+        (res.items || []).forEach(it => { mapByRow[Number(it.rowNumber)] = it; });
         allItems.forEach(x => {
-          const k = String(x.maHang || '').trim().toLowerCase();
-          if (k) existMaSet.add(k);
-          const sv = k ? mapByMa[k] : null;
+          const sv = mapByRow[Number(x.rowNumber)];
           if (!sv) return;
-          x.rowNumber = sv.rowNumber;
           const parsed = tachGhiChuShopKho(sv.ghiChu || '');
           let svShop = sv.shopQty !== undefined && sv.shopQty !== null ? String(sv.shopQty).trim() : parsed.shopQty;
           const svKho = sv.khoQty !== undefined && sv.khoQty !== null ? String(sv.khoQty).trim() : parsed.khoQty;
@@ -1134,29 +1127,9 @@
           }
           if (String(x.ghiChu || '').trim() === '' && parsed.note) x.ghiChu = parsed.note;
         });
-        let addedNew = 0;
-        (res.items || []).forEach(sv => {
-          const k = String(sv.maHang || '').trim().toLowerCase();
-          if (!k || existMaSet.has(k)) return;
-          const parsed = tachGhiChuShopKho(sv.ghiChu || '');
-          const svThuc = sv.thucKiem === null || sv.thucKiem === undefined ? '' : String(sv.thucKiem).trim();
-          allItems.push({
-            rowNumber: sv.rowNumber,
-            nhomHang: sv.nhomHang || '',
-            maHang: sv.maHang || '',
-            tenHang: sv.tenHang || '',
-            dvt: sv.dvt || '',
-            shopQty: isQuaGroup ? (sv.shopQty !== undefined && sv.shopQty !== null ? String(sv.shopQty).trim() : parsed.shopQty) : '',
-            khoQty: isQuaGroup ? parsed.khoQty : '',
-            thucKiem: svThuc,
-            ghiChu: parsed.note
-          });
-          addedNew++;
-        });
         updateProgress();
         renderItems();
-        const extraNew = addedNew > 0 ? ` (thêm <b>${addedNew} mã mới</b> từ DO TON)` : '';
-        hienThongBao('res-info', `🔄 Đã đồng bộ số liệu mới nhất từ Google Sheet (lúc ${escapeHtml(nowTimeStr())})${extraNew}.`);
+        hienThongBao('res-info', `🔄 Đã đồng bộ số liệu mới nhất từ Google Sheet (lúc ${escapeHtml(nowTimeStr())}).`);
       })
       .withFailureHandler(err => {
         if (btn) {
@@ -1203,7 +1176,6 @@
 
     const payload = allItems.map(x => ({
       rowNumber: x.rowNumber,
-      maHang: x.maHang,
       zoneQty: isQuaGroup ? getZoneValue(x, activeZone) : x.thucKiem,
       thucKiem: x.thucKiem,
       ghiChu: x.ghiChu
@@ -1214,16 +1186,11 @@
         btn.disabled = false;
         btn.textContent = '💾 Lưu tạm';
         if (res && Array.isArray(res.items) && res.items.length > 0) {
-          const mapByMa = {};
-          res.items.forEach(it => {
-            const k = String(it.maHang || '').trim().toLowerCase();
-            if (k) mapByMa[k] = it;
-          });
+          const mapByRow = {};
+          res.items.forEach(it => { mapByRow[Number(it.rowNumber)] = it; });
           allItems.forEach(x => {
-            const k = String(x.maHang || '').trim().toLowerCase();
-            const sv = k ? mapByMa[k] : null;
+            const sv = mapByRow[Number(x.rowNumber)];
             if (sv) {
-              x.rowNumber = sv.rowNumber;
               const parsed = tachGhiChuShopKho(sv.ghiChu || '');
               const svThuc = sv.thucKiem === null || sv.thucKiem === undefined ? '' : String(sv.thucKiem).trim();
               if (isQuaGroup) {
@@ -1334,7 +1301,6 @@
 
     const payload = allItems.map(x => ({
       rowNumber: x.rowNumber,
-      maHang: x.maHang,
       zoneQty: isQuaGroup ? getZoneValue(x, activeZone) : x.thucKiem,
       thucKiem: x.thucKiem,
       ghiChu: x.ghiChu
@@ -1346,14 +1312,7 @@
         btn.textContent = '✅ Hoàn thành';
         clearLocalDraft();
         document.getElementById('draftHint').textContent = 'Đã nộp hoàn tất lên Google Sheet';
-        const wrongMaSet = new Set(
-          (res.maSai || []).map(m => String(m.maHang || '').trim().toLowerCase()).filter(Boolean)
-        );
-        wrongRows = new Set(
-          allItems
-            .filter(x => wrongMaSet.has(String(x.maHang || '').trim().toLowerCase()))
-            .map(x => x.rowNumber)
-        );
+        wrongRows = new Set((res.maSai || []).map(m => m.rowNumber));
         renderItems();
 
         if (res.khongLech) {
